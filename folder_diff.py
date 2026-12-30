@@ -39,18 +39,21 @@ def main():
     parser.add_argument('source', type=Path)
     parser.add_argument('copy', type=Path)
     args = parser.parse_args()
+    side = 'source'
     try:
         source = index(args.source)
+        side = 'copy'
         copy = index(args.copy)
     except OSError as exc:
-        print(f'Could not complete the comparison ({exc.__class__.__name__}).', file=sys.stderr)
+        print(f'Could not read the {side} folder ({type(exc).__name__}).', file=sys.stderr)
         return 2
-    differences = False
+    differences = 0
     for line in compare(source, copy):
-        differences = True
+        differences += 1
         print(line)
     if not differences:
         print('No differences in file paths or sizes.')
+    print(f'Source files: {len(source):,} | Copy files: {len(copy):,} | Differences: {differences:,}')
     return 1 if differences else 0
 
 
